@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+# Offer existing tmux sessions on interactive SSH login.
+# Selecting a session attaches to it; Escape returns to the normal shell.
+
+command -v tmux >/dev/null 2>&1 || exit 0
+
+# Recreate the fixed workspace after a reboot before showing the picker.
+if [[ -x "$HOME/.local/bin/tmux-fixed-setup" ]]; then
+  "$HOME/.local/bin/tmux-fixed-setup"
+fi
+
+command -v whiptail >/dev/null 2>&1 || exit 0
+
+menu_items=()
+
+while IFS='|' read -r _activity session_name window_count client_count; do
+  [[ -n "$session_name" ]] || continue
+
+  if (( client_count > 0 )); then
+    session_state="${client_count} attached"
+  else
+    session_state="detached"
+  fi
+
+  menu_items+=(
+    "$session_name"
+    "${window_count} windows · ${session_state}"
+  )
+done < <(
+  tmux list-sessions \
+    -F '#{session_activity}|#{session_name}|#{session_windows}|#{session_attached}' \
+    2>/dev/null |
+    sort -t '|' -k1,1nr
+)
+
+session_count=$(( ${#menu_items[@]} / 2 ))
+(( session_count > 0 )) || exit 0
+
+visible_count=$session_count
+(( visible_count > 12 )) && visible_count=12
+dialog_height=$(( visible_count + 8 ))
+
+if selected_session=$(
+  whiptail \
+    --title "tmux sessions" \
+    --ok-button "Attach" \
+    --cancel-button "Skip" \
+    --menu "Select a session. Press Esc to continue without tmux." \
+    "$dialog_height" 72 "$visible_count" \
+    "${menu_items[@]}" \
+    3>&1 1>&2 2>&3
+); then
+  tmux attach-session -t "$selected_session"
+fi

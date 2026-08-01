@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+bold=$'\033[1m'
+cyan=$'\033[36m'
+yellow=$'\033[33m'
+reset=$'\033[0m'
+
+printf '%s%sTMUX QUICK HELP%s\n' "$bold" "$cyan" "$reset"
+printf 'Prefix: %sCtrl-a%s, release it, then press the next key.\n\n' "$bold" "$reset"
+
+printf '%sSESSIONS%s\n' "$yellow" "$reset"
+printf '  s          Choose/switch session\n'
+printf '  $          Rename current session\n'
+printf '  ( / )      Previous / next session\n'
+printf '  d          Detach safely\n\n'
+
+printf '%sWINDOWS%s\n' "$yellow" "$reset"
+printf '  c          New window in current directory\n'
+printf '  n / p      Next / previous window\n'
+printf '  0–9        Jump to window number\n'
+printf '  w          Choose from all windows\n'
+printf '  ,          Rename current window\n'
+printf '  &          Close current window\n\n'
+
+printf '%sPANES%s\n' "$yellow" "$reset"
+printf '  | / -      Split horizontally / vertically\n'
+printf '  Arrow      Move between panes\n'
+printf '  z          Zoom/unzoom current pane\n'
+printf '  q          Show pane numbers\n'
+printf '  x          Close current pane\n\n'
+
+printf '%sSCROLL & COPY%s\n' "$yellow" "$reset"
+printf '  [          Enter scroll/copy mode\n'
+printf '  Mouse      Scroll with trackpad or wheel\n'
+printf '  q          Leave scroll/copy mode\n'
+printf '  ]          Paste tmux buffer\n\n'
+
+printf '%sWINDOW COLORS%s  (use Shift for the letter)\n' "$yellow" "$reset"
+printf '  G / Y / R  Green / yellow / red\n'
+printf '  B / P      Blue / purple\n'
+printf '  U          Reset color\n\n'
+
+printf '%sHELP%s\n' "$yellow" "$reset"
+printf '  ?          Show this panel\n'
+printf '  K          Show every tmux binding\n'
+printf '  Ctrl-a     Send a literal Ctrl-a\n\n'
+
+printf '%sPress any key to close%s' "$cyan" "$reset"
+IFS= read -rsn 1

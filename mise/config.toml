@@ -1,0 +1,18 @@
+[settings.ruby]
+# Use precompiled Ruby builds instead of compiling from source.
+compile = false
+
+[tools]
+claude = "latest"
+codex = "latest"
+ffmpeg = "latest"
+gh = "latest"
+node = "24"
+npm = "latest"
+python = "latest"
+ruby = "latest"
+yarn = "latest"
+
+[env]
+# Make the mise-managed FFmpeg shared libraries available process-wide.
+LD_LIBRARY_PATH = "{{env.HOME}}/.local/share/mise/installs/ffmpeg/latest/lib"

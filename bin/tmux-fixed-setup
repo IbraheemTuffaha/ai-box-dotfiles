@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+
+# Create the fixed tmux workspace used on this development box.
+# Existing sessions and windows are preserved; only missing items are added.
+
+set -u
+
+ensure_session() {
+  local session_name=$1
+  local start_directory=$2
+  local desired_window_count=$3
+  local current_window_count
+
+  if [[ ! -d "$start_directory" ]]; then
+    printf 'tmux setup: directory does not exist: %s\n' "$start_directory" >&2
+    return
+  fi
+
+  if ! tmux has-session -t "=$session_name" 2>/dev/null; then
+    tmux new-session \
+      -d \
+      -s "$session_name" \
+      -n "main" \
+      -c "$start_directory"
+  fi
+
+  current_window_count=$(
+    tmux list-windows -t "=$session_name" -F '#{window_id}' |
+      wc -l
+  )
+
+  while (( current_window_count < desired_window_count )); do
+    tmux new-window \
+      -d \
+      -t "${session_name}:" \
+      -n "agent-${current_window_count}" \
+      -c "$start_directory"
+
+    (( current_window_count += 1 ))
+  done
+}
+
+ensure_session \
+  "milkstraw-web-app" \
+  "$HOME/repositories/milkstraw/web-app" \
+  6
+
+ensure_session \
+  "faqieh" \
+  "$HOME/repositories/faqieh-web-app" \
+  4
+
+ensure_session \
+  "personal" \
+  "$HOME" \
+  2
+
+ensure_session \
+  "repositories" \
+  "$HOME/repositories" \
+  2
