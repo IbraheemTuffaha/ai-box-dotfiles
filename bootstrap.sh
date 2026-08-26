@@ -271,4 +271,22 @@ step 'Toolchain'
 # Installs everything pinned in the linked mise/config.toml.
 "$HOME/.local/bin/mise" install -y
 
-printf '\nBootstrap complete. Start a new login shell to pick up zsh and mise.\n'
+step 'Sign in'
+
+# Every tool this box needs can be authenticated from a terminal. Only codex
+# expects a browser on the same host, so the way around that is spelled out.
+cat <<'SIGN_IN'
+Bootstrap complete. Start a new login shell to pick up zsh and mise, then:
+
+  sudo tailscale up   Prints a URL; open it on any device to join the tailnet.
+  gh auth login       Choose GitHub.com, then enter the one-time code shown.
+  claude auth login   Prints a URL and waits for the code it gives you back.
+  codex login         Waits for a browser callback on port 1455 of this host,
+                      so reach the box with:
+                        ssh -L 1455:localhost:1455 <this-host>
+                      or skip the browser entirely with:
+                        printenv OPENAI_API_KEY | codex login --with-api-key
+
+The next SSH login builds the tmux workspace and offers the sessions. To change
+it later, edit config/sessions.conf.local and run tmux-fixed-setup.
+SIGN_IN

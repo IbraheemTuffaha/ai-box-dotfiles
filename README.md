@@ -72,6 +72,31 @@ own in a `mise.toml`, and those pins override the global versions on `cd`.
 - Ubuntu or Debian with `sudo` access
 - A terminal with true-color and OSC 52 clipboard support
 
+## Signing in
+
+Bootstrap prints these when it finishes. All of them complete over a plain SSH
+session, with no desktop on the box:
+
+| Tool | Command | What it does |
+| --- | --- | --- |
+| Tailscale | `sudo tailscale up` | Prints a URL to open on any other device |
+| GitHub | `gh auth login` | Prints a one-time code to enter in a browser |
+| Claude | `claude auth login` | Prints a URL and takes the code it returns |
+| Codex | `codex login` | Waits for a browser callback on port 1455 |
+
+Only Codex expects the browser to reach this host. Either forward the port from
+the machine that has one:
+
+```bash
+ssh -L 1455:localhost:1455 <this-host>
+```
+
+or skip the browser entirely:
+
+```bash
+printenv OPENAI_API_KEY | codex login --with-api-key
+```
+
 ## Fixed workspace
 
 `bin/tmux-fixed-setup` rebuilds the same sessions after every reboot, reading
