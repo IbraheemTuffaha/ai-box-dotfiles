@@ -20,6 +20,81 @@ step() {
   printf '\n==> %s\n' "$1"
 }
 
+# Fill a variable that has no value yet by asking for one. What bootstrap asks
+# is saved under config/, so a second run reads the answer instead of repeating
+# the question.
+ask() {
+  local variable_name=$1
+  local question=$2
+  local answer=${!variable_name:-}
+
+  while [[ -z "$answer" ]]; do
+    if [[ ! -t 0 ]]; then
+      printf 'No terminal to ask on. Set %s in the environment or in %s.\n' \
+        "$variable_name" \
+        "config/user.conf.local" >&2
+
+      exit 1
+    fi
+
+    read -r -p "$question: " answer
+  done
+
+  printf -v "$variable_name" '%s' "$answer"
+}
+
+# Collect the tmux sessions this machine should open. Finishing without naming
+# one falls back to the tracked layout, so an impatient answer still leaves a
+# file that works.
+ask_sessions() {
+  local target=$1
+  local session_name
+  local start_directory
+  local window_count
+  local -a session_lines=()
+
+  printf 'Name the tmux sessions for this machine. Empty name when done.\n\n'
+
+  while true; do
+    read -r -p 'Session name (empty to finish): ' session_name
+    [[ -n "$session_name" ]] || break
+
+    read -r -p '  Directory [~]: ' start_directory
+    start_directory=${start_directory:-'~'}
+
+    if [[ ! -d "${start_directory/#\~/$HOME}" ]]; then
+      printf '  Note: %s does not exist yet, so this session waits for it.\n' \
+        "$start_directory"
+    fi
+
+    window_count=''
+
+    while [[ ! "$window_count" =~ ^[0-9]+$ ]]; do
+      read -r -p '  Windows [2]: ' window_count
+      window_count=${window_count:-2}
+    done
+
+    session_lines+=( "$(printf '%s\t%s\t%s' \
+      "$session_name" \
+      "$start_directory" \
+      "$window_count")" )
+  done
+
+  if (( ${#session_lines[@]} == 0 )); then
+    cp -- "$repo_dir/config/sessions.conf" "$target"
+    printf '\nNo sessions named. Copied the tracked layout to %s\n' "$target"
+
+    return
+  fi
+
+  {
+    printf '# Fixed tmux sessions for this machine: name, directory, windows.\n'
+    printf '%s\n' "${session_lines[@]}"
+  } > "$target"
+
+  printf '\nWrote %s sessions to %s\n' "${#session_lines[@]}" "$target"
+}
+
 step 'Base packages'
 
 sudo apt-get update
@@ -77,7 +152,7 @@ fi
 
 step 'Google Chrome'
 
-# Headless rendering for Ferrum (OG card screenshots, transcript PDF printing).
+# Headless rendering for the tools that drive Chrome, such as Ferrum.
 # Ferrum probes PATH for google-chrome-stable on Linux, so nothing in a project
 # needs to point at it.
 #
@@ -147,8 +222,45 @@ fi
 
 step 'Git identity'
 
-git config --global user.name "Ali Hamdi Ali Fadel"
-git config --global user.email "aliosm1997@gmail.com"
+user_config="$repo_dir/config/user.conf.local"
+
+# The answers live outside the repository, so the person a machine belongs to is
+# never something this repository has to carry.
+if [[ -f "$user_config" ]]; then
+  # shellcheck source=/dev/null
+  . "$user_config"
+fi
+
+ask GIT_USER_NAME 'Git user name'
+ask GIT_USER_EMAIL 'Git email address'
+
+git config --global user.name "$GIT_USER_NAME"
+git config --global user.email "$GIT_USER_EMAIL"
+
+if [[ ! -f "$user_config" ]]; then
+  cat > "$user_config" <<CONFIG
+# Answers given during bootstrap. Ignored by git.
+GIT_USER_NAME="$GIT_USER_NAME"
+GIT_USER_EMAIL="$GIT_USER_EMAIL"
+CONFIG
+
+  printf 'Saved the Git identity to %s\n' "$user_config"
+fi
+
+step 'Session layout'
+
+sessions_config="$repo_dir/config/sessions.conf.local"
+
+# Where a machine's own projects go. tmux-fixed-setup prefers this file over the
+# tracked one, and git ignores it, so the layout never leaves the machine.
+if [[ -f "$sessions_config" ]]; then
+  printf 'Keeping the session layout already in %s\n' "$sessions_config"
+elif [[ -t 0 ]]; then
+  ask_sessions "$sessions_config"
+else
+  cp -- "$repo_dir/config/sessions.conf" "$sessions_config"
+  printf 'Copied the tracked session layout to %s\n' "$sessions_config"
+fi
 
 step 'Dotfiles'
 

@@ -11,21 +11,34 @@ Portable configuration for the tmux-based AI development environment.
 - `zsh/zshrc` — Oh My Zsh setup, mise activation, and the tmux login hook
 - `zsh/tmux-login.zsh` — interactive SSH integration
 - `mise/config.toml` — global toolchain versions
+- `config/sessions.conf` — the fixed tmux session layout
 - `bootstrap.sh` — installs the software a new machine needs
 - `install.sh` — safely links the configuration into the home directory
 
 ## Install
 
-On a new machine, run the bootstrap script:
+Clone this repository somewhere permanent — `install.sh` links files into the
+home directory that point back at it — and run the bootstrap script:
 
 ```bash
 ./bootstrap.sh
 ```
 
 It installs the base packages, Docker, Tailscale, Google Chrome, Zsh with Oh
-My Zsh, and mise, sets the Git identity, then links this repository and
-installs the toolchain. Every step checks before acting, so re-running it is safe. It needs
-network access and `sudo`, and asks for the sudo password once.
+My Zsh, and mise, asks what belongs to this machine, then links this repository
+and installs the toolchain. Every step checks before acting, so re-running it is
+safe. It needs network access and `sudo`, and asks for the sudo password once.
+
+There are two questions, both answered in the terminal:
+
+- the Git name and email, saved to `config/user.conf.local`
+- the tmux sessions to open, saved to `config/sessions.conf.local`
+
+Git ignores both files, so the answers stay on the machine that gave them and a
+second run reads them instead of asking again. `GIT_USER_NAME` and
+`GIT_USER_EMAIL` in the environment answer the first question ahead of time,
+and a run with no terminal falls back to the tracked session layout, which is
+what makes an unattended bootstrap possible.
 
 To only refresh the symlinks on a machine that is already set up:
 
@@ -61,17 +74,27 @@ own in a `mise.toml`, and those pins override the global versions on `cd`.
 
 ## Fixed workspace
 
-The current session layout is:
+`bin/tmux-fixed-setup` rebuilds the same sessions after every reboot, reading
+them from `config/sessions.conf`:
 
-| Session | Windows | Directory |
-| --- | ---: | --- |
-| `milkstraw-web-app` | 6 | `~/repositories/milkstraw/web-app` |
-| `faqieh` | 4 | `~/repositories/faqieh-web-app` |
-| `personal` | 2 | `~` |
-| `repositories` | 2 | `~/repositories` |
+```
+# name          directory       windows
+personal        ~               2
+repositories    ~/repositories  2
+```
 
-Edit `bin/tmux-fixed-setup` to change the sessions, directories, or window
-counts on another computer.
+One session per line: name, directory, window count. A leading `~` expands to
+the home directory, blank lines and `#` comments are ignored, and a session
+whose directory does not exist on this machine is skipped with a warning.
+
+The tracked file is only the fallback. Bootstrap writes the answers it collects
+to `config/sessions.conf.local`, and `tmux-fixed-setup` prefers that file
+whenever it exists, so a machine's own projects stay on that machine: `*.local`
+is ignored by git. Editing it by hand later works just as well as answering the
+questions again.
+
+Sessions and windows are only ever added. Removing a line leaves a session that
+is already running untouched.
 
 ## Primary shortcuts
 
