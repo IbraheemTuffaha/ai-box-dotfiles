@@ -35,6 +35,7 @@ link_file "$repo_dir/bin/tmux-fixed-setup" "$HOME/.local/bin/tmux-fixed-setup"
 link_file "$repo_dir/bin/tmux-session-picker" "$HOME/.local/bin/tmux-session-picker"
 link_file "$repo_dir/bin/tmux-shortcuts" "$HOME/.local/bin/tmux-shortcuts"
 link_file "$repo_dir/zsh/tmux-login.zsh" "$HOME/.config/zsh/tmux-login.zsh"
+link_file "$repo_dir/zsh/zshenv" "$HOME/.zshenv"
 link_file "$repo_dir/zsh/zshrc" "$HOME/.zshrc"
 link_file "$repo_dir/mise/config.toml" "$HOME/.config/mise/config.toml"
 

@@ -1,0 +1,19 @@
+# Read by every zsh, interactive or not, unlike .zshrc. Two things need to be on
+# PATH before a prompt exists:
+#
+#   ~/.local/bin              mise itself, and the scripts install.sh links
+#   ~/.local/share/mise/shims the toolchain, for shells that never run
+#                             `mise activate`: ssh one-shot commands, scripts,
+#                             and anything an agent starts non-interactively
+#
+# An interactive shell still activates mise in .zshrc, which takes precedence
+# over the shims and is what applies a project's own mise.toml on cd.
+#
+# typeset -U keeps a nested shell from stacking duplicate entries.
+typeset -U path
+
+path=(
+  "$HOME/.local/bin"
+  "$HOME/.local/share/mise/shims"
+  $path
+)

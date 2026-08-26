@@ -8,6 +8,7 @@ Portable configuration for the tmux-based AI development environment.
 - `bin/tmux-fixed-setup` — creates the fixed project sessions and windows
 - `bin/tmux-session-picker` — interactive SSH login picker
 - `bin/tmux-shortcuts` — curated shortcuts popup
+- `zsh/zshenv` — PATH for every shell, including non-interactive ones
 - `zsh/zshrc` — Oh My Zsh setup, mise activation, and the tmux login hook
 - `zsh/tmux-login.zsh` — interactive SSH integration
 - `mise/config.toml` — global toolchain versions
